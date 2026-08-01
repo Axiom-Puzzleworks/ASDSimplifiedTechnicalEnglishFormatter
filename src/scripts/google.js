@@ -5,7 +5,7 @@ class GoogleClient {
   constructor(apiKey = '', endpoint = 'https://generativelanguage.googleapis.com/v1beta') {
     this.apiKey = apiKey;
     this.endpoint = endpoint;
-    this.timeout = 60000; // consolidated prompts cover many rules; allow more time
+    this.timeout = 300000; // consolidated prompts can run 10k+ tokens; allow up to 5 minutes
   }
 
   _url(path) {
