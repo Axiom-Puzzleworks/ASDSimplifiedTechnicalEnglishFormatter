@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "STE Check Result",
+  "type": "object",
+  "properties": {
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "description": "ID of the violated rule, e.g. '1.1'"
+          },
+          "quote": {
+            "type": "string",
+            "description": "Exact verbatim substring copied from the evaluated text"
+          },
+          "message": {
+            "type": "string",
+            "description": "Specific explanation of the deviation"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "suggestedFix": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A compliant replacement for the quoted text"
+          }
+        },
+        "required": [
+          "ruleId",
+          "quote",
+          "message",
+          "severity"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "violations"
+  ],
+  "additionalProperties": false
+}

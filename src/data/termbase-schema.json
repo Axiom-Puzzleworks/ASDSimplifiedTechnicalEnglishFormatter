@@ -1,0 +1,38 @@
+{
+  "$schema": "ste-termbase-schema-v1",
+  "version": "1.0",
+  "purpose": "ASD-STE100 does not publish a company/industry/subject-field termbase -- rules 1.1, 1.5, 1.8, 1.9, 1.11, and 1.12 explicitly defer technical-noun and technical-verb approval to each organization's own glossary or terminology database. This file defines the required shape of that external data and the resolution order a checker must follow. It intentionally contains no entries; see termbase.sample.json for an example of the shape populated with sample data.",
+  "resolutionOrder": [
+    "approved-company-term",
+    "approved-industry-or-subject-field-term",
+    "category-supported-candidate-requiring-review"
+  ],
+  "resolutionOrderNotes": "A term must be resolved in this order. A word that merely resembles an example in one of the 22 technical-noun categories (rule 1.5) or 4 technical-verb categories (rule 1.12) is a 'category-supported candidate requiring review', never an automatic pass. When no termbase is configured, every non-dictionary technical noun/verb candidate resolves to 'category-supported candidate requiring review'.",
+  "termEntry": {
+    "description": "Shape of one entry in an organization's termbase file.",
+    "fields": {
+      "termType": "'technical-noun' | 'technical-verb'",
+      "preferredTerm": "string -- the single approved term for this concept",
+      "aliases": "string[] -- non-preferred terms that must be normalized to preferredTerm (rule 1.11)",
+      "definition": "string",
+      "domain": "string -- company, industry, or subject-field this term belongs to",
+      "permittedPartOfSpeech": "string[]",
+      "permittedForms": "string[] -- for technical verbs: base, present, past, past participle as applicable",
+      "technicalNounCategory": "integer 1-22, optional -- cross-reference to ste-rules.json rule 1.5 technicalNounCategories, when applicable",
+      "technicalVerbCategory": "integer 1-4, optional -- cross-reference to ste-rules.json rule 1.12 technicalVerbCategories, when applicable",
+      "status": "'approved' | 'deprecated' | 'under-review'",
+      "effectiveVersion": "string -- the termbase file's own version this entry was introduced or last changed in",
+      "sourceAuthority": "string -- e.g. 'Illustrated Parts Catalog rev 12', 'Company Style Guide 2025'"
+    }
+  },
+  "termbaseFile": {
+    "description": "Shape of a complete organization termbase file that a consumer of ste-rules.json can supply.",
+    "fields": {
+      "organization": "string",
+      "version": "string",
+      "effectiveDate": "string (ISO 8601 date)",
+      "entries": "termEntry[]"
+    }
+  },
+  "checkerContract": "A checker MUST treat an unresolved technical-noun/technical-verb candidate as 'review required', never as an automatic pass, whether the termbase is absent, unconfigured, or simply does not contain the candidate term."
+}

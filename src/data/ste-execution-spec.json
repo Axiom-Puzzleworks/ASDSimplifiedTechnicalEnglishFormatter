@@ -1,0 +1,71 @@
+{
+  "$schema": "ste-execution-spec-v1",
+  "version": "1.0",
+  "purpose": "Deterministic processing order for an STE checker, so two implementations consuming ste-rules.json produce the same compliance result from the same input. This is checker-policy content, not part of the ASD-STE100 standard itself.",
+
+  "pipeline": [
+    {
+      "step": 1,
+      "name": "classify-block-context",
+      "description": "Label each content block before evaluating any rule: procedural-work-step | warning | caution | note | descriptive-paragraph | vertical-list-item | title-or-heading | quoted-text | table-cell. Rules that depend on appliesTo/contextPrerequisites (see individual rule records) require this label; if the caller does not supply one, the checker must return 'context required' for those rules rather than guess."
+    },
+    {
+      "step": 2,
+      "name": "protect-immutable-spans",
+      "description": "Identify spans that must not be altered and are exempt from word-choice rules (1.x, 9.x) and count as one word (rule 8.6): quoted text, titles/headings, placard/label text, alphanumeric identifiers, proper nouns of individuals/groups/organizations/geopolitical entities. The rule 8.1 semicolon prohibition and rule 1.14 spelling rule both carry a narrow exception for this protected text only -- an author-written semicolon or spelling choice outside a protected span is never exempt."
+    },
+    {
+      "step": 3,
+      "name": "segment-sentences-and-lists",
+      "description": "Split each block into sentences on '.', '!', '?' boundaries, respecting protected spans (do not split inside quoted text or an abbreviation like 'a.m.'). For vertical lists (rule 4.3), the colon before the list has the effect of a period (rule 8.4): everything before the colon is one sentence, and each subsequent list item is a separate sentence for word-count purposes."
+    },
+    {
+      "step": 4,
+      "name": "tokenize-and-apply-word-count-rules",
+      "description": "Tokenize each sentence into words, applying the count exceptions in this order: (a) a hyphenated group functioning as one adjective or one compound technical noun counts as one word (rule 8.7); (b) a number, a number+unit pair, an abbreviation, an alphanumeric identifier, quoted text, a title/heading/placard/label, or a proper noun counts as one word (rule 8.6); (c) parenthetical text counts as one word in the containing sentence, but also forms its own sentence for internal word-count purposes (rule 8.5)."
+    },
+    {
+      "step": 5,
+      "name": "apply-sentence-length-limits",
+      "description": "Compare the tokenized word count against the applicable limit from the block's context label (step 1): 20 words for procedural-work-step/warning/caution (rule 5.1), 25 words for note (rule 5.5) and descriptive-paragraph (rule 6.3). A block with no context label cannot be checked against a length rule with confidence; return 'context required'."
+    },
+    {
+      "step": 6,
+      "name": "resolve-vocabulary",
+      "description": "For each remaining token (outside protected spans), resolve it against dictionary.json first, then against the configured termbase (termbase-schema.json) per its resolutionOrder, then against the technicalNounCategories/technicalVerbCategories examples in ste-rules.json rules 1.5/1.12 as supporting (not sufficient) evidence. An unresolved token is 'review required', never an automatic pass -- see rules 1.1-1.4, 1.6, 1.8, 3.1, 3.3, 3.7, 9.1-9.3."
+    },
+    {
+      "step": 7,
+      "name": "apply-syntax-and-style-rules",
+      "description": "Apply the remaining grammar/style rules (voice, tense, punctuation, structure) to the classified, tokenized, vocabulary-resolved text."
+    }
+  ],
+
+  "crossRulePrecedence": [
+    {
+      "conflict": "Rules 3.3 (past participle as adjective), 3.4 (no auxiliary + participle complex constructions), and 3.6 (active voice / permitted descriptive passive) can all match the same surface form 'is/are/was/were + past participle'.",
+      "resolutionOrder": [
+        "If the participle describes a state/condition (before a noun, or after to be/become/stay, with no implied agent performing an action) -> rule 3.3 governs; compliant if the participle is dictionary-approved.",
+        "Else, if the sentence is descriptive writing and the agent is genuinely unknown/unknowable -> rule 3.6's permitted descriptive passive governs; compliant.",
+        "Otherwise -> rule 3.4 governs; flag as a disallowed complex/passive construction."
+      ]
+    },
+    {
+      "conflict": "Rules 1.1/1.6 (word approval) vs. 1.5/1.12 (technical noun/verb categories) vs. 1.8 (company/industry/subject-field term).",
+      "resolutionOrder": [
+        "Dictionary lookup first (dictionary.json): if approved and used with its approved meaning/part of speech, compliant under 1.1-1.4.",
+        "If not approved or absent from the dictionary: check whether an approved company/industry/subject-field term exists for the concept (termbase.json) -- if so, that exact term must be used (rule 1.8) in preference to inventing or generalizing.",
+        "If no termbase entry exists: check technical-noun (1.5) / technical-verb (1.12) category fit as supporting evidence, returning 'review required' rather than an automatic pass when category fit is the only evidence."
+      ]
+    },
+    {
+      "conflict": "Rule 8.1 (no semicolon) vs. rule 8.6/step-2 protected spans.",
+      "resolutionOrder": [
+        "A semicolon inside a protected/immutable span (quoted label, placard, verbatim title) is not a violation.",
+        "A semicolon anywhere else in author-written text is always a violation, regardless of clause structure."
+      ]
+    }
+  ],
+
+  "conformanceNotes": "This spec covers deterministic mechanics only (segmentation, counting, protected text, resolution order). It does not replace the semantic judgment required by rules flagged manualReviewRequired in checkerPolicy (e.g. 1.8, 1.12, 4.3, 4.4, 6.2, 7.3) -- those still require an LLM call or human review per rule."
+}

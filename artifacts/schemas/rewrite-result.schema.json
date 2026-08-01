@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "STE Rewrite Result",
+  "type": "object",
+  "properties": {
+    "rewrittenText": {
+      "type": "string",
+      "description": "The full input text, rewritten to comply with every listed rule"
+    },
+    "changeLog": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "description": "ID of the rule that justified this change, e.g. '1.1'"
+          },
+          "original": {
+            "type": "string",
+            "description": "The original snippet before the change"
+          },
+          "revised": {
+            "type": "string",
+            "description": "The revised snippet after the change"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why this change was made"
+          }
+        },
+        "required": [
+          "ruleId",
+          "original",
+          "revised",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "rewrittenText",
+    "changeLog"
+  ],
+  "additionalProperties": false
+}

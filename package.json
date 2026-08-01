@@ -1,0 +1,15 @@
+{
+  "name": "asd-ste100-formatter",
+  "version": "1.0.0",
+  "description": "Browser-based ASD-STE100 Simplified Technical English checker and rewriter, plus a portable rule pack for use in your own LLM agents.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Axiom-Puzzleworks/ASDSimplifiedTechnicalEnglishFormatter.git"
+  },
+  "scripts": {
+    "start": "python -m http.server 8737 --directory src",
+    "generate-artifacts": "node scripts/generate-artifacts.js",
+    "test": "node test/validate-data.js"
+  }
+}

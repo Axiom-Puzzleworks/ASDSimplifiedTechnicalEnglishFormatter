@@ -1,0 +1,13 @@
+# Licensed standard document and legacy working files - not for public distribution
+ASD-STE100_ISSUE9.pdf
+Superceded/
+
+# Local tooling config (contains machine-specific permissions, no secrets by design)
+.claude/settings.local.json
+
+# Node / general hygiene
+node_modules/
+.env
+*.log
+.DS_Store
+Thumbs.db

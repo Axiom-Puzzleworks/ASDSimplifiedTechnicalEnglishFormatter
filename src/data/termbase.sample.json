@@ -1,0 +1,46 @@
+{
+  "organization": "Example Aerospace Co. (sample data -- not a real termbase)",
+  "version": "0.1",
+  "effectiveDate": "2026-07-31",
+  "entries": [
+    {
+      "termType": "technical-noun",
+      "preferredTerm": "actuator",
+      "aliases": ["servo control unit", "control unit"],
+      "definition": "A device that moves or controls a mechanism or system.",
+      "domain": "aerospace-mechanical",
+      "permittedPartOfSpeech": ["noun"],
+      "permittedForms": [],
+      "technicalNounCategory": 6,
+      "status": "approved",
+      "effectiveVersion": "0.1",
+      "sourceAuthority": "sample data"
+    },
+    {
+      "termType": "technical-noun",
+      "preferredTerm": "touchscreen",
+      "aliases": ["touch-sensitive display"],
+      "definition": "A display that accepts direct touch input.",
+      "domain": "computer-hardware",
+      "permittedPartOfSpeech": ["noun"],
+      "permittedForms": [],
+      "technicalNounCategory": 19,
+      "status": "approved",
+      "effectiveVersion": "0.1",
+      "sourceAuthority": "sample data"
+    },
+    {
+      "termType": "technical-verb",
+      "preferredTerm": "ream",
+      "aliases": ["machine (in a hole-finishing sense)"],
+      "definition": "To enlarge or finish a hole to a precise diameter with a rotary cutting tool.",
+      "domain": "manufacturing",
+      "permittedPartOfSpeech": ["verb"],
+      "permittedForms": ["ream", "reams", "reamed", "reamed"],
+      "technicalVerbCategory": 1,
+      "status": "approved",
+      "effectiveVersion": "0.1",
+      "sourceAuthority": "sample data"
+    }
+  ]
+}

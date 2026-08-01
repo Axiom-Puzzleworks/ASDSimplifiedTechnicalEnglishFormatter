@@ -1,0 +1,86 @@
+{
+  "$schema": "ste-standard-context-v1",
+  "version": "1.0",
+  "standardVersion": "ASD-STE100 Issue 9",
+  "sourcePages": "General introduction (pages i-viii) and Part 2 Introduction (pages 2-0-3 to 2-0-19)",
+  "purpose": "Foundational definitions and dictionary-operating conventions from ASD-STE100 that rule records in ste-rules.json assume but do not restate. Every rule pack version that consumes ste-rules.json should also load this file.",
+
+  "twoPartModel": {
+    "summary": "STE has two inseparable parts: a set of writing rules (Part 1, 53 rules in 9 sections) and a controlled dictionary (Part 2, 875 approved words and 1,274 non-approved words with alternatives). The writing rules are about grammar and style; the dictionary gives the approved words a writer can use.",
+    "scopeNotes": [
+      "STE does not give rules for abbreviations, text formatting (typeface, numbering, lettering), or units of measurement -- those are left to applicable technical-publication specifications, style guides, and other official directives.",
+      "STE is not a complete grammar reference and cannot be used alone -- it is intended to be used together with other applicable specifications and directives.",
+      "STE approved meanings and spelling are based on American English and the Merriam-Webster's Collegiate Dictionary (11th ed.)."
+    ]
+  },
+
+  "dictionaryColumns": {
+    "description": "The Part 2 dictionary has four columns per entry.",
+    "columns": [
+      {"n": 1, "name": "Word (part of speech)", "description": "The word and its part of speech. Bold typeface. UPPERCASE = approved; lowercase = not approved."},
+      {"n": 2, "name": "Approved meaning/ALTERNATIVES", "description": "For an approved word: its approved meaning/definition (not itself STE text). For a non-approved word: one or more approved alternatives (uppercase, suggestions only), which can be a different part of speech, a technical noun (TN) or technical verb (TV), or a phrase."},
+      {"n": 3, "name": "STE EXAMPLE", "description": "An example using the approved word/alternative correctly. Shows one possible method, not the only compliant construction."},
+      {"n": 4, "name": "Non-STE example", "description": "An example of the non-approved word or construction in ordinary technical English. Empty for approved words unless 'help' text covers a restricted or additional meaning."}
+    ]
+  },
+
+  "partsOfSpeech": [
+    {"abbr": "n", "name": "noun", "definition": "A word that is the name of a person, place, object, idea, quality, or activity."},
+    {"abbr": "v", "name": "verb", "definition": "A word that shows a state of being or an action; its tense (present, past, future) tells you when the action occurs."},
+    {"abbr": "adj", "name": "adjective", "definition": "A word that gives details about a noun, noun phrase, or multi-word noun (type, size, color, number); can be qualitative or quantitative and can have comparative/superlative forms."},
+    {"abbr": "adv", "name": "adverb", "definition": "A word that modifies a verb, adjective, or different adverb; answers how, where, when, how often, how much."},
+    {"abbr": "pron", "name": "pronoun", "definition": "A word that replaces a noun, noun phrase, or multi-word noun."},
+    {"abbr": "art", "name": "article", "definition": "A word that tells you if a noun phrase is new (indefinite: a, an) or already known (definite: the)."},
+    {"abbr": "prep", "name": "preposition", "definition": "A word that shows how a noun, noun phrase, multi-word noun, or pronoun is related to other parts of the sentence."},
+    {"abbr": "conj", "name": "conjunction", "definition": "A word or phrase that connects words, phrases, and clauses."}
+  ],
+  "otherDictionaryAbbreviations": [
+    {"abbr": "TN", "meaning": "technical noun -- used when an alternative for a non-approved word is a technical noun rather than a dictionary word"},
+    {"abbr": "TV", "meaning": "technical verb -- used when an alternative for a non-approved word is a technical verb rather than a dictionary word"}
+  ],
+
+  "wordForms": {
+    "nouns": "Given only in singular form; the plural of countable nouns is permitted unless the entry's help text says otherwise. Some non-approved nouns can still be technical nouns in context (rule 1.5).",
+    "verbs": {
+      "summary": "Given in the verb forms that are permitted (typically base/infinitive, simple present, simple past, past participle). Do not use a verb form that is not listed for that verb. Meaning can differ between transitive and intransitive use; a verb can have more than one approved meaning and STE example.",
+      "classes": [
+        {"class": "regular", "description": "Obey a constant pattern (usually '-ed') for simple past and past participle."},
+        {"class": "irregular", "description": "Do not obey the standard '-ed' pattern for simple past/past participle."},
+        {"class": "irregular-auxiliary", "description": "Auxiliary verbs with unusual tense forms, e.g. BE (IS, WAS, ARE, WERE)."},
+        {"class": "defective-modal", "description": "Modal verbs missing some forms, e.g. CAN/COULD, WILL (no other forms)."}
+      ]
+    },
+    "adjectives": "Given in base form, with comparative/superlative forms in parentheses where applicable. Adjectives that form comparative/superlative with 'more'/'most' do not list those forms (since 'more' and 'most' are themselves approved words).",
+    "adverbs": "Often formed by adding '-ly' to an adjective; comparative/superlative forms with 'more'/'most' are not listed in the dictionary."
+  },
+
+  "helpCategories": [
+    {"category": 1, "description": "Recommendations giving more information or instructions about how to use the approved word correctly (e.g. PUSH (v) -- use together with a preposition or adverb to show direction)."},
+    {"category": 2, "description": "Marks an approved word with a restricted meaning, requiring approved alternatives for other meanings (e.g. ABOUT (prep) meaning 'concerned with' only -- use APPROXIMATELY or AROUND for other senses)."},
+    {"category": 3, "description": "Marks a word approved only for one specific context (e.g. SWALLOW (v) -- safety instructions only)."},
+    {"category": 4, "description": "Gives other important information about a listed word, approved or not (e.g. BE (v) has no other verb forms; 'already (adv)' -- an alternative is frequently not necessary)."}
+  ],
+
+  "recurringErrors": {
+    "description": "The standard's own table of the most frequently recurring non-STE words and their STE replacements (page 2-0-17 to 2-0-18). Not exhaustive -- consult dictionary.json for full entries.",
+    "pairs": [
+      ["acceptable (adj)", "PERMITTED (adj)"], ["alternate (adj)", "ALTERNATIVE (adj)"],
+      ["any (adj)", "None or a different sentence construction"], ["avoid (v)", "PREVENT (v)"],
+      ["both (adj)", "THE TWO (TN)"], ["check (v)", "CHECK (n)"], ["cover (v)", "COVER (TN)"],
+      ["complete (adj)", "COMPLETED (adj)"], ["damage (v)", "DAMAGE (n)"], ["ensure (v)", "MAKE SURE (v)"],
+      ["fit (v)", "INSTALL (v)"], ["follow (v)", "OBEY (v)"], ["further (adj)", "MORE (adj)"],
+      ["further (adv)", "MORE (adv)"], ["have to (v)", "Use an action verb in the imperative form"],
+      ["however (adv)", "BUT (conj)"], ["insert (v)", "PUT (v)"], ["main (adj)", "PRIMARY (adj)"],
+      ["may (v)", "CAN (v)"], ["need (v)", "NECESSARY (adj)"], ["now (adv)", "AT THIS TIME"],
+      ["old (adj)", "REMAINING (adj), USED (adj), EXPIRED (adj)"], ["over (prep)", "ABOVE (prep), ON (prep), ALONG (prep)"],
+      ["people (n)", "PERSON (n), PERSONNEL (n)"], ["perform (v)", "DO (v)"], ["portion (n)", "PART (n)"],
+      ["press (v)", "PUSH (v)"], ["reach (v)", "GET (v)"], ["repeat (v)", "DO (v) ... AGAIN"],
+      ["required (v)", "NECESSARY (adj)"], ["rotate (v)", "TURN (v)"], ["secure (v)", "ATTACH (v), SAFETY (v)"],
+      ["shall (v)", "MUST (v)"], ["should (v)", "MUST (v)"], ["since (conj)", "BECAUSE (conj)"],
+      ["test (v)", "TEST (n)"], ["therefore (adv)", "THUS (adv), AS A RESULT"],
+      ["under (prep)", "BELOW (prep), IN (prep), LESS THAN"], ["using (v)", "USE (v), WITH (prep)"]
+    ]
+  },
+
+  "howToSelectWords": "If a word is not in the dictionary: (1) find it in an English dictionary, (2) find the best approved STE synonym, (3) use that approved word, or find a different sentence construction with other approved words (rule 1.2, general introduction guide to the writing rules)."
+}

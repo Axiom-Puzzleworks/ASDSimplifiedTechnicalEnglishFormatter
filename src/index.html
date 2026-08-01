@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STE Editor - Technical Text Evaluator</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9C%8F%EF%B8%8F</text></svg>">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/theme.css">
+</head>
+<body>
+    <div id="app">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>STE Editor</h1>
+                    <p class="subtitle">ASD-STE100 Technical Text Evaluator</p>
+                </div>
+                <nav class="header-nav">
+                    <button class="nav-btn" data-view="editor" aria-label="Editor view">
+                        <span class="icon">✏️</span> Editor
+                    </button>
+                    <button class="nav-btn" data-view="ruleBrowser" aria-label="Rule browser view">
+                        <span class="icon">📚</span> Rules
+                    </button>
+                    <button class="nav-btn" data-view="promptLab" aria-label="Prompt lab view">
+                        <span class="icon">🧪</span> Prompt Lab
+                    </button>
+                    <button class="nav-btn" data-view="settings" aria-label="Settings view">
+                        <span class="icon">⚙️</span> Settings
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <!-- Editor View -->
+            <div id="editor-view" class="view active">
+                <div class="editor-container">
+                    <!-- Left Panel: Input & Controls -->
+                    <div class="editor-panel">
+                        <div class="panel-header">
+                            <h2>Text Input</h2>
+                            <div class="text-stats">
+                                <span><strong id="word-count">0</strong> words</span>
+                                <span><strong id="char-count">0</strong> characters</span>
+                            </div>
+                        </div>
+                        <textarea
+                            id="text-input"
+                            class="text-editor"
+                            placeholder="Paste your technical text here for STE evaluation..."
+                            aria-label="Text input for STE evaluation"
+                        ></textarea>
+
+                        <div class="controls">
+                            <button id="check-btn" class="btn btn-primary" aria-label="Check text for STE compliance">
+                                Check Compliance
+                            </button>
+                            <button id="rewrite-btn" class="btn btn-primary" aria-label="Rewrite text for STE compliance">
+                                Rewrite to STE
+                            </button>
+                            <button id="clear-btn" class="btn btn-secondary" aria-label="Clear text">
+                                Clear
+                            </button>
+                        </div>
+
+                        <!-- Rule Selector -->
+                        <div class="rule-selector">
+                            <div class="selector-header">
+                                <h3>Rules to Apply</h3>
+                                <div class="selector-buttons">
+                                    <button id="select-all-btn" class="btn-small" title="Select all rules">
+                                        Select All
+                                    </button>
+                                    <button id="deselect-all-btn" class="btn-small" title="Deselect all rules">
+                                        Deselect All
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="rule-checkboxes" class="checkboxes-list">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Results -->
+                    <div class="results-panel">
+                        <div class="panel-header">
+                            <h2>Results</h2>
+                            <div id="result-summary" class="result-summary">
+                                <span class="summary-badge error">
+                                    <strong id="error-count">0</strong> Errors
+                                </span>
+                                <span class="summary-badge warning">
+                                    <strong id="warning-count">0</strong> Warnings
+                                </span>
+                                <span class="summary-badge info">
+                                    <strong id="info-count">0</strong> Info
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Check Mode Results -->
+                        <div id="check-mode-results" class="mode-results">
+                            <!-- Highlighted Text -->
+                            <div class="highlighted-section">
+                                <h3>Highlighted Text</h3>
+                                <div id="highlighted-text" class="highlighted-text">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                            </div>
+
+                            <!-- Violations List -->
+                            <div class="violations-section">
+                                <h3>Violations</h3>
+                                <div id="violations-list" class="violations-list">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rewrite Mode Results -->
+                        <div id="rewrite-mode-results" class="mode-results hidden">
+                            <div class="highlighted-section">
+                                <h3>Rewritten Text</h3>
+                                <div id="rewritten-text" class="highlighted-text">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                            </div>
+
+                            <div class="violations-section">
+                                <h3>Change Log</h3>
+                                <div id="change-log-list" class="violations-list">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="loading-indicator" class="loading-indicator hidden">
+                            <div class="spinner"></div>
+                            <p>Calling the LLM...</p>
+                        </div>
+
+                        <!-- Prompt Inspector -->
+                        <details id="prompt-inspector" class="prompt-inspector">
+                            <summary>Prompt Inspector — see exactly what was sent to and returned by the LLM</summary>
+                            <div class="prompt-inspector-body">
+                                <h4>Request (system prompt)</h4>
+                                <pre id="prompt-inspector-request">No request sent yet.</pre>
+                                <h4>Raw response</h4>
+                                <pre id="prompt-inspector-response">No response yet.</pre>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rule Browser View -->
+            <div id="ruleBrowser-view" class="view">
+                <div class="rule-browser-container">
+                    <div class="browser-controls">
+                        <input
+                            type="search"
+                            id="rule-search"
+                            class="search-input"
+                            placeholder="Search rules by ID, keyword, or section..."
+                            aria-label="Search rules"
+                        >
+                        <div class="filter-buttons">
+                            <button class="filter-btn" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="vocabulary">Vocabulary</button>
+                            <button class="filter-btn" data-filter="grammar">Grammar</button>
+                            <button class="filter-btn" data-filter="style">Style</button>
+                            <button class="filter-btn" data-filter="formatting">Formatting</button>
+                            <button class="filter-btn" data-filter="procedures">Procedures</button>
+                            <button class="filter-btn" data-filter="safety">Safety</button>
+                        </div>
+                    </div>
+                    <div id="rule-list" class="rule-list">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prompt Lab View -->
+            <div id="promptLab-view" class="view">
+                <div class="promptlab-container">
+                    <div class="promptlab-panel">
+                        <div class="panel-header">
+                            <h2>Prompt Lab</h2>
+                        </div>
+                        <p class="promptlab-subtitle">
+                            Review the exact Check/Rewrite prompt for your selected rules, and test it against sample
+                            text without spending a real analysis run.
+                        </p>
+
+                        <div class="settings-group">
+                            <label for="promptlab-mode">Mode:</label>
+                            <select id="promptlab-mode" aria-label="Prompt mode">
+                                <option value="check">Check (compliance)</option>
+                                <option value="rewrite">Rewrite (fix to comply)</option>
+                            </select>
+                        </div>
+
+                        <div id="promptlab-rule-summary" class="promptlab-rule-summary">
+                            <!-- Populated by JavaScript -->
+                        </div>
+
+                        <div class="settings-group">
+                            <label for="promptlab-sample-select">Sample text:</label>
+                            <select id="promptlab-sample-select" aria-label="Sample text">
+                                <option value="">Custom text (type below)</option>
+                            </select>
+                        </div>
+
+                        <textarea
+                            id="promptlab-text-input"
+                            class="text-editor"
+                            placeholder="Pick a sample above, or paste your own text to test the prompt against..."
+                            aria-label="Prompt lab sample text"
+                        ></textarea>
+
+                        <div class="controls">
+                            <button id="promptlab-run-btn" class="btn btn-primary" aria-label="Run this prompt against the sample text">
+                                Run Against Sample Text
+                            </button>
+                        </div>
+
+                        <!-- Run Results -->
+                        <div id="promptlab-results" class="promptlab-results hidden">
+                            <h3>Response</h3>
+                            <div id="promptlab-parsed-result"></div>
+                            <details class="prompt-inspector">
+                                <summary>Raw response</summary>
+                                <pre id="promptlab-raw-response"></pre>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="promptlab-panel promptlab-prompt-panel">
+                        <div class="panel-header">
+                            <h2>Rendered Prompt</h2>
+                            <span id="promptlab-size" class="promptlab-size"></span>
+                        </div>
+
+                        <div class="promptlab-tabs">
+                            <button class="promptlab-tab-btn active" data-promptlab-tab="full" type="button">Full Prompt</button>
+                            <button class="promptlab-tab-btn" data-promptlab-tab="components" type="button">By Component</button>
+                        </div>
+
+                        <div id="promptlab-full-view" class="promptlab-tab-view">
+                            <pre id="promptlab-full-prompt"></pre>
+                        </div>
+
+                        <div id="promptlab-components-view" class="promptlab-tab-view hidden">
+                            <div id="promptlab-components"><!-- Populated by JavaScript --></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view">
+                <div class="settings-container">
+                    <div class="settings-panel">
+                        <h2>LLM Configuration</h2>
+
+                        <!-- Provider Selection -->
+                        <div class="settings-group">
+                            <label for="llm-provider">LLM Provider:</label>
+                            <select id="llm-provider" aria-label="Select LLM provider">
+                                <option value="">Select a provider...</option>
+                                <option value="ollama">Ollama (Local)</option>
+                                <option value="openai">OpenAI</option>
+                                <option value="anthropic">Anthropic</option>
+                                <option value="google">Google (Gemini)</option>
+                                <option value="grok">Grok (xAI)</option>
+                                <option value="custom">Custom Endpoint</option>
+                            </select>
+                        </div>
+
+                        <!-- Model Selection -->
+                        <div class="settings-group">
+                            <label for="llm-model">Model:</label>
+                            <select id="llm-model" aria-label="Select LLM model">
+                                <option value="">Select a model...</option>
+                            </select>
+                        </div>
+
+                        <!-- Endpoint URL (for custom/Ollama) -->
+                        <div class="settings-group">
+                            <label for="llm-endpoint">Endpoint URL:</label>
+                            <input
+                                type="url"
+                                id="llm-endpoint"
+                                placeholder="http://localhost:11434 (for Ollama)"
+                                aria-label="LLM endpoint URL"
+                            >
+                        </div>
+
+                        <!-- API Key (for cloud providers) -->
+                        <div class="settings-group">
+                            <label for="llm-apikey">API Key:</label>
+                            <input
+                                type="password"
+                                id="llm-apikey"
+                                placeholder="Your API key (optional)"
+                                aria-label="LLM API key"
+                            >
+                        </div>
+
+                        <!-- Connection Test -->
+                        <div class="settings-buttons">
+                            <button id="test-connection-btn" class="btn btn-secondary">
+                                Test Connection
+                            </button>
+                            <button id="save-settings-btn" class="btn btn-primary">
+                                Save Settings
+                            </button>
+                        </div>
+
+                        <div id="connection-status" class="connection-status">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Theme Selection -->
+                    <div class="settings-panel">
+                        <h2>Appearance</h2>
+                        <div class="settings-group">
+                            <label for="theme-select">Theme:</label>
+                            <select id="theme-select" aria-label="Select theme">
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">System Default</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>STE Editor v1.0 • Based on ASD-STE100 Issue 9 •
+                <a href="https://www.asd-ste100.org" target="_blank">Learn more about STE</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="scripts/llm/parse-json-response.js"></script>
+    <script src="scripts/dictionary-lookup.js"></script>
+    <script src="scripts/prompts.js"></script>
+    <script src="scripts/prompt-lab.js"></script>
+    <script src="scripts/ollama.js"></script>
+    <script src="scripts/grok.js"></script>
+    <script src="scripts/openai.js"></script>
+    <script src="scripts/anthropic.js"></script>
+    <script src="scripts/google.js"></script>
+    <script src="scripts/app.js"></script>
+</body>
+</html>
